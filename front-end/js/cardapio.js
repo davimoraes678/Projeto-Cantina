@@ -140,6 +140,8 @@ function abrirProduto(id_produto) {
   }
   document.getElementById("qtd-modal").value = 1;
 
+  mostrarAvaliacoesProduto(produto.nome);
+
   bootstrap.Modal.getOrCreateInstance(document.getElementById("modal-detalhe")).show();
 }
 
@@ -461,27 +463,62 @@ function mostrarAvaliacoesCardapio() {
 
   let html = "";
   lista.forEach((avaliacao) => {
-    // Etiqueta: no "Todos", todos os produtos do pedido; num produto, só os outros
-    let produtos = avaliacao.itens.map((item) => item.produto_nome);
-    let etiqueta = produtos.join(", ");
-    if (produtoAvaliacoes !== "") {
-      const outros = produtos.filter((nome) => nome !== produtoAvaliacoes);
-      etiqueta = "";
-      if (outros.length > 0) etiqueta = "Pedido também com: " + outros.join(", ");
-    }
-
-    let selo = "";
-    if (etiqueta) selo = `<span class="badge rounded-pill text-bg-light border mt-2">${escaparTexto(etiqueta)}</span>`;
-
-    html += `
-      <div class="list-group-item py-3">
-        <span class="badge rounded-pill text-bg-warning mb-1">${avaliacao.nota} ★</span>
-        <p class="mb-0">${escaparTexto(avaliacao.comentario || "Sem comentário")}</p>
-        ${selo}
-      </div>`;
+    html += cardAvaliacao(avaliacao, produtoAvaliacoes);
   });
   if (html === "") html = `<p class="text-center text-body-secondary py-4 mb-0">Nenhuma avaliação encontrada.</p>`;
   document.getElementById("lista-avaliacoes-cardapio").innerHTML = html;
+}
+
+// Um card de avaliação. Etiqueta: sem produto ("" = Todos), todos os produtos do pedido;
+// com um produto, só os outros ("Pedido também com: ...")
+function cardAvaliacao(avaliacao, nomeProduto) {
+  let produtos = avaliacao.itens.map((item) => item.produto_nome);
+  let etiqueta = produtos.join(", ");
+  if (nomeProduto !== "") {
+    const outros = produtos.filter((nome) => nome !== nomeProduto);
+    etiqueta = "";
+    if (outros.length > 0) etiqueta = "Pedido também com: " + outros.join(", ");
+  }
+
+  let selo = "";
+  if (etiqueta) selo = `<span class="badge rounded-pill text-bg-light border mt-2">${escaparTexto(etiqueta)}</span>`;
+
+  return `
+    <div class="list-group-item py-3">
+      <span class="badge rounded-pill text-bg-warning mb-1">${avaliacao.nota} ★</span>
+      <p class="mb-0">${escaparTexto(avaliacao.comentario || "Sem comentário")}</p>
+      ${selo}
+    </div>`;
+}
+
+// Janela do produto: até 3 avaliações e um botão que leva para todas, no fim do cardápio
+function mostrarAvaliacoesProduto(nome) {
+  const lista = avaliacoesPorProduto[nome] || [];
+  const area = document.getElementById("detalhe-avaliacoes");
+
+  if (lista.length === 0) {
+    area.innerHTML = `<p class="small text-body-secondary mb-0">Este produto ainda não foi avaliado.</p>`;
+    return;
+  }
+
+  let html = "";
+  lista.slice(0, 3).forEach((avaliacao) => {
+    html += cardAvaliacao(avaliacao, nome);
+  });
+
+  let botao = "";
+  if (lista.length > 3) {
+    botao = `<button class="btn btn-outline-primary btn-sm rounded-pill mt-2" type="button" data-produto="${escaparTexto(nome)}"
+                     onclick="verTodasDoProduto(this.dataset.produto)">Ver todas as ${lista.length} avaliações</button>`;
+  }
+  area.innerHTML = `<div class="list-group">${html}</div>${botao}`;
+}
+
+// Fecha a janela e mostra as avaliações do produto no fim do cardápio
+function verTodasDoProduto(nome) {
+  bootstrap.Modal.getInstance(document.getElementById("modal-detalhe")).hide();
+  escolherAvaliacoes(nome);
+  document.getElementById("botoes-avaliacoes").scrollIntoView();
 }
 
 // O nome vai no data-produto para não quebrar com apóstrofo ("Pão d'água")

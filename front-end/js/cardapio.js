@@ -428,11 +428,19 @@ document.getElementById("form-avaliacao").addEventListener("submit", async (e) =
 
 async function carregarAvaliacoesCardapio() {
   try {
-    const resTodas = await fetch(`${API_BASE_URL}/pedidos/avaliacao/todos`);
-    const resProdutos = await fetch(`${API_BASE_URL}/pedidos/avaliacao`);
-    if (!resTodas.ok || !resProdutos.ok) return;
-    todasAvaliacoes = await resTodas.json();
-    avaliacoesPorProduto = await resProdutos.json();
+    const res = await fetch(`${API_BASE_URL}/pedidos/avaliacao/todos`);
+    if (!res.ok) return;
+    todasAvaliacoes = await res.json();
+
+    // Monta os grupos aqui mesmo: { "Coxinha": [...], "Suco de laranja": [...] }
+    avaliacoesPorProduto = {};
+    todasAvaliacoes.forEach((avaliacao) => {
+      avaliacao.itens.forEach((item) => {
+        if (!avaliacoesPorProduto[item.produto_nome]) avaliacoesPorProduto[item.produto_nome] = [];
+        avaliacoesPorProduto[item.produto_nome].push(avaliacao);
+      });
+    });
+
     mostrarAvaliacoesCardapio();
   } catch (erro) {
     console.error("Erro ao carregar avaliações:", erro);

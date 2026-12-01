@@ -318,19 +318,9 @@ async function removerProduto(id_produto) {
 
 async function carregarAvaliacoes() {
   try {
-    const res = await fetch(`${API_BASE_URL}/pedidos/avaliacao`);
+    const res = await fetch(`${API_BASE_URL}/pedidos/avaliacao/todos`);
     if (!res.ok) return;
-    const avaliacoesPorProduto = await res.json();
-
-    // Junta os grupos numa lista só.
-    // Um pedido com Coxinha e Suco está nos 2 grupos, então pula a avaliação repetida
-    avaliacoes = [];
-    Object.keys(avaliacoesPorProduto).forEach((produto) => {
-      avaliacoesPorProduto[produto].forEach((avaliacao) => {
-        const repetida = avaliacoes.some((outra) => outra.id_avaliacao === avaliacao.id_avaliacao);
-        if (!repetida) avaliacoes.push(avaliacao);
-      });
-    });
+    avaliacoes = await res.json();
     mostrarAvaliacoes();
   } catch (erro) {
     console.error("Erro ao carregar avaliações:", erro);

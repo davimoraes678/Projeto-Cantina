@@ -80,7 +80,7 @@ O `alunoInf()` preenche os elementos pelas classes `nome-aluno`, `email-aluno`, 
 |---|---|
 | login / cadastro | `POST /alunos/login`, `POST /alunos/registro` |
 | todas | `GET /alunos/atual`, `POST /alunos/logout` |
-| cardápio | `GET /produtos/buscar`, `GET /pedidos/avaliacao`, `GET /pedidos/combinacoes`, `GET /carrinho`, `POST /carrinho/itens`, `DELETE /carrinho/itens/<id>`, `POST /carrinho/repetir`, `POST /carrinho/finalizar`, `GET /pedidos/meus` |
+| cardápio | `GET /produtos/categoria/<categoria>`, `GET /produtos/preco/<min>/<max>`, `GET /produtos/ordenar/<campo>`, `GET /pedidos/avaliacao/todos`, `GET /pedidos/combinacoes`, `GET /carrinho`, `POST /carrinho/itens`, `DELETE /carrinho/itens/<id>`, `POST /carrinho/repetir`, `POST /carrinho/finalizar`, `GET /pedidos/meus` |
 | meus pedidos | `GET /pedidos/meus`, `POST /carrinho/repetir/<id>`, `POST /pedidos/<id>/avaliacao` |
 | carteira | `POST /alunos/atual/recarga` |
 | perfil | `PUT /alunos/atual`, `DELETE /alunos/atual` |
